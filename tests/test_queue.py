@@ -144,3 +144,8 @@ def test_arguments_must_survive_json(q):
         q.add("note", {"x": object()})
     with pytest.raises(sqlite3.IntegrityError):
         q._run("UPDATE jobs SET state = 'odd'") if q.add("note", {"x": 1}) else None
+
+
+def test_a_job_needs_at_least_one_attempt(q):
+    with pytest.raises(ValueError):
+        q.add("note", {"x": 1}, max_attempts=0)

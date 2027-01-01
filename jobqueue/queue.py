@@ -75,6 +75,8 @@ class Queue:
     def add(self, task: str, args: dict | None = None, *, delay: float = 0, max_attempts: int = 5,
             unique_key: str | None = None) -> int | None:
         """Queue a job. With unique_key, returns None if one like it is already waiting or running."""
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least 1")
         rows = self._run("""INSERT INTO jobs (task, args, run_at, max_attempts, unique_key) VALUES (?, ?, ?, ?, ?)
                             ON CONFLICT DO NOTHING RETURNING id""",
                          (task, json.dumps(args or {}), self.clock() + delay, max_attempts, unique_key))
